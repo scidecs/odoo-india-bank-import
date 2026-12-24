@@ -382,7 +382,7 @@ class IndiaBankImportColumn(models.Model):
     _description = "Bank Statement File Column"
     _order = "import_id, position"
 
-    import_id = fields.Many2one("india.bank.import", required=True, ondelete="cascade", index=True)
+    import_id = fields.Many2one("india.bank.import", string="Statement File", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="import_id.company_id", store=True)
     position = fields.Integer(readonly=True)
     name = fields.Char(string="Heading in the File", readonly=True)
@@ -396,7 +396,7 @@ class IndiaBankImportLine(models.Model):
     _order = "import_id desc, sequence, id"
     _check_company_auto = True
 
-    import_id = fields.Many2one("india.bank.import", required=True, ondelete="cascade", index=True)
+    import_id = fields.Many2one("india.bank.import", string="Statement File", required=True, ondelete="cascade", index=True)
     company_id = fields.Many2one(related="import_id.company_id", store=True, index=True)
     currency_id = fields.Many2one(related="import_id.currency_id")
     state = fields.Selection(related="import_id.state", string="Import Status")

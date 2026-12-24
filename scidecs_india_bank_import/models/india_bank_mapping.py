@@ -16,7 +16,7 @@ class IndiaBankMapping(models.Model):
     journal_id = fields.Many2one("account.journal", string="Bank Journal", required=True, ondelete="cascade",
                                  readonly=True, check_company=True)
     company_id = fields.Many2one(related="journal_id.company_id", store=True, index=True)
-    columns = fields.Json(readonly=True, help="Heading, occurrence and use of each column.")
+    columns = fields.Json(string="Column Data", readonly=True, help="Heading, occurrence and use of each column.")
     summary = fields.Text(string="Columns", compute="_compute_summary")
     date_order = fields.Selection([("dmy", "Day first (31/12/2026)"), ("mdy", "Month first (12/31/2026)")],
                                   string="Date Order", readonly=True)

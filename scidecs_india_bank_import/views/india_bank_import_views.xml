@@ -98,24 +98,24 @@
                                 <list editable="bottom" create="0" delete="0" limit="100"
                                       decoration-danger="status == 'error'" decoration-warning="status == 'maybe'"
                                       decoration-muted="not include">
-                                    <field name="include" widget="boolean_toggle" options="{'autosave': False}"/>
-                                    <field name="row_number"/>
+                                    <field name="include" widget="boolean_toggle" width="50px" options="{'autosave': False}"/>
+                                    <field name="row_number" width="40px"/>
                                     <field name="date"/>
                                     <field name="value_date" optional="hide"/>
-                                    <field name="description"/>
-                                    <field name="transaction_type" optional="show"/>
+                                    <field name="description" class="o_list_text"/>
+                                    <field name="transaction_type" optional="hide"/>
                                     <field name="reference" optional="show"/>
                                     <field name="upi_id" optional="hide"/>
-                                    <field name="amount" decoration-danger="amount &lt; 0" decoration-success="amount &gt; 0"/>
-                                    <field name="balance" optional="show" invisible="not has_balance"/>
+                                    <field name="amount" options="{'no_symbol': True}" decoration-danger="amount &lt; 0" decoration-success="amount &gt; 0"/>
+                                    <field name="balance" options="{'no_symbol': True}" optional="show" invisible="not has_balance"/>
                                     <field name="suggested_partner_id" optional="show"/>
                                     <field name="suggestion_reason" optional="hide"/>
                                     <button name="action_accept_partner" type="object" icon="fa-check" title="Accept the suggested partner"
                                             invisible="state == 'done' or not suggested_partner_id or partner_id"/>
                                     <field name="partner_id" options="{'no_quick_create': True}"/>
-                                    <field name="status" widget="badge" decoration-success="status == 'new'" decoration-danger="status == 'error'"
+                                    <field name="status" widget="badge" width="110px" decoration-success="status == 'new'" decoration-danger="status == 'error'"
                                            decoration-warning="status == 'maybe'" decoration-info="status == 'duplicate'"/>
-                                    <field name="note"/>
+                                    <field name="note" class="o_list_text" column_invisible="not parent.warnings and not parent.error_count"/>
                                     <field name="has_balance" column_invisible="1"/>
                                     <field name="state" column_invisible="1"/>
                                     <field name="company_id" column_invisible="1"/>
