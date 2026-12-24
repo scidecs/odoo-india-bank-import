@@ -1,3 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="rule_india_bank_import_company" model="ir.rule">
+        <field name="name">Bank statement import: company</field>
+        <field name="model_id" ref="model_india_bank_import"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_india_bank_import_column_company" model="ir.rule">
+        <field name="name">Bank statement import column: company</field>
+        <field name="model_id" ref="model_india_bank_import_column"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_india_bank_import_line_company" model="ir.rule">
+        <field name="name">Bank statement import row: company</field>
+        <field name="model_id" ref="model_india_bank_import_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_india_bank_mapping_company" model="ir.rule">
+        <field name="name">Saved bank statement columns: company</field>
+        <field name="model_id" ref="model_india_bank_mapping"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

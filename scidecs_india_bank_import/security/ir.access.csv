@@ -1,2 +1,12 @@
 id,name,model_id,group_id/id,operation,domain
 access_india_bank_usage_settings,india.bank.usage.settings,india.bank.usage.settings,base.group_system,crud,
+access_india_bank_import,india.bank.import,india.bank.import,group_import,crud,
+access_india_bank_import_column,india.bank.import.column,india.bank.import.column,group_import,crud,
+access_india_bank_import_line,india.bank.import.line,india.bank.import.line,group_import,crud,
+access_india_bank_mapping,india.bank.mapping,india.bank.mapping,group_import,crud,
+access_bank_statement_import,account.bank.statement.import,account.bank.statement,group_import,crud,
+access_bank_statement_line_import,account.bank.statement.line.import,account.bank.statement.line,group_import,crud,
+rule_india_bank_import_company,Bank statement import: company,india.bank.import,,crud,"[('company_id', 'in', company_ids)]"
+rule_india_bank_import_column_company,Bank statement import column: company,india.bank.import.column,,crud,"[('company_id', 'in', company_ids)]"
+rule_india_bank_import_line_company,Bank statement import row: company,india.bank.import.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_india_bank_mapping_company,Saved bank statement columns: company,india.bank.mapping,,crud,"[('company_id', 'in', company_ids)]"

@@ -156,7 +156,11 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        return {
+            "imports": self._count_by("india.bank.import", "state"),
+            "transactions": self._count("india.bank.import.line", [("statement_line_id", "!=", False)]),
+            "saved_columns": self._count("india.bank.mapping"),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model

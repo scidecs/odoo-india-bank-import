@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_scidecs_india_bank_import_root" name="Bank Statements" sequence="90"
-              web_icon="scidecs_india_bank_import,static/description/icon.png"/>
+              web_icon="scidecs_india_bank_import,static/description/icon.png" groups="group_import,base.group_system"/>
+    <menuitem id="menu_imports" name="Import Statements" parent="menu_scidecs_india_bank_import_root"
+              action="action_india_bank_import" sequence="10" groups="group_import"/>
+    <menuitem id="menu_statement_lines" name="Transactions" parent="menu_scidecs_india_bank_import_root"
+              action="action_statement_lines" sequence="20" groups="group_import"/>
+    <menuitem id="menu_statements" name="Statements" parent="menu_scidecs_india_bank_import_root"
+              action="account.action_bank_statement_tree" sequence="30" groups="group_import"/>
+    <menuitem id="menu_mappings" name="Saved Columns" parent="menu_scidecs_india_bank_import_root"
+              action="action_india_bank_mapping" sequence="40" groups="group_import"/>
 </odoo>

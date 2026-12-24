@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_india_bank_import_list" model="ir.ui.view">
+        <field name="name">india.bank.import.list</field>
+        <field name="model">india.bank.import</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'done'">
+                <field name="create_date" string="Uploaded" widget="date"/>
+                <field name="name" string="File"/>
+                <field name="journal_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="include_count" string="Transactions"/>
+                <field name="total_in"/>
+                <field name="total_out"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'review'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_india_bank_import_form" model="ir.ui.view">
+        <field name="name">india.bank.import.form</field>
+        <field name="model">india.bank.import</field>
+        <field name="arch" type="xml">
+            <form string="Bank Statement Import">
+                <header>
+                    <button name="action_read" string="Read File" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_import" string="Import Transactions" type="object" class="btn-primary"
+                            invisible="state != 'review' or include_count == 0"
+                            confirm="Create one bank statement with the ticked transactions?"/>
+                    <button name="action_accept_suggestions" string="Accept All Partners" type="object"
+                            invisible="state != 'review' or suggestion_count == 0"/>
+                    <button name="action_read" string="Read File Again" type="object" invisible="state != 'review'"
+                            confirm="Read the file from the start? Your ticks and partners on this screen are lost."/>
+                    <button name="action_undo" string="Undo Import" type="object" invisible="state != 'done'"
+                            confirm="Remove this statement and its transactions from Odoo?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="state != 'review' or error_count == 0">
+                    <b><field name="error_count" class="oe_inline"/> row(s) could not be read.</b>
+                    Nothing is imported until they are corrected: change a column or the date order, use a fresh file, or untick the row to leave it out.
+                </div>
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="state != 'review' or duplicate_count == 0">
+                    <field name="duplicate_count" class="oe_inline"/> row(s) are already in Odoo and are not ticked.
+                    <span invisible="include_count != 0">There is nothing new to import in this file.</span>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="state != 'review' or not warnings">
+                    <field name="warnings" nolabel="1"/>
+                    <div invisible="include_count == 0">
+                        <field name="warnings_ok" class="oe_inline"/> <label for="warnings_ok"/>
+                    </div>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_transactions" type="object" class="oe_stat_button" icon="fa-list" invisible="state != 'done'">
+                            <field name="include_count" widget="statinfo" string="Transactions"/>
+                        </button>
+                        <button name="action_view_statement" type="object" class="oe_stat_button" icon="fa-bank" string="Statement"
+                                invisible="not statement_id"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id" readonly="state == 'done'" options="{'no_create': True}"
+                                   placeholder="The bank account of this statement"/>
+                            <field name="file" filename="file_name" readonly="state == 'done'"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="has_balance" invisible="1"/>
+                            <field name="suggestion_count" invisible="1"/>
+                            <field name="left_out_count" invisible="1"/>
+                        </group>
+                        <group invisible="state == 'draft'">
+                            <field name="layout"/>
+                            <label for="date_from" string="Period"/>
+                            <div><field name="date_from" class="oe_inline"/> to <field name="date_to" class="oe_inline"/></div>
+                            <field name="opening_balance" invisible="not has_balance"/>
+                            <field name="total_in"/>
+                            <field name="total_out"/>
+                            <field name="closing_balance" invisible="not has_balance"/>
+                            <label for="include_count" invisible="state == 'done'"/>
+                            <div invisible="state == 'done'"><field name="include_count" class="oe_inline"/> transaction(s)</div>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="state != 'draft'">
+                        <p>Choose the bank journal, add the Excel (.xlsx, .xls) or CSV file from your bank and select <b>Read File</b>.
+                           You see every row before anything is stored in your accounts.</p>
+                        <p>No file at hand? <a href="/scidecs_india_bank_import/static/samples/sample_statement.csv" download="sample_statement.csv">Download a sample</a> and try it.</p>
+                    </div>
+                    <notebook invisible="state == 'draft'">
+                        <page string="Transactions" name="lines">
+                            <field name="line_ids" readonly="state == 'done'">
+                                <list editable="bottom" create="0" delete="0" limit="100"
+                                      decoration-danger="status == 'error'" decoration-warning="status == 'maybe'"
+                                      decoration-muted="not include">
+                                    <field name="include" widget="boolean_toggle" options="{'autosave': False}"/>
+                                    <field name="row_number"/>
+                                    <field name="date"/>
+                                    <field name="value_date" optional="hide"/>
+                                    <field name="description"/>
+                                    <field name="transaction_type" optional="show"/>
+                                    <field name="reference" optional="show"/>
+                                    <field name="upi_id" optional="hide"/>
+                                    <field name="amount" decoration-danger="amount &lt; 0" decoration-success="amount &gt; 0"/>
+                                    <field name="balance" optional="show" invisible="not has_balance"/>
+                                    <field name="suggested_partner_id" optional="show"/>
+                                    <field name="suggestion_reason" optional="hide"/>
+                                    <button name="action_accept_partner" type="object" icon="fa-check" title="Accept the suggested partner"
+                                            invisible="state == 'done' or not suggested_partner_id or partner_id"/>
+                                    <field name="partner_id" options="{'no_quick_create': True}"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'new'" decoration-danger="status == 'error'"
+                                           decoration-warning="status == 'maybe'" decoration-info="status == 'duplicate'"/>
+                                    <field name="note"/>
+                                    <field name="has_balance" column_invisible="1"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Columns" name="columns">
+                            <p class="text-muted">Say what each column of the file holds, then choose Apply Changes.
+                                The choice is saved for this journal when you import.</p>
+                            <group>
+                                <group>
+                                    <field name="header_row" readonly="state == 'done'"/>
+                                    <field name="date_order" readonly="state == 'done'"/>
+                                    <field name="sheet" readonly="state == 'done'"/>
+                                </group>
+                                <group>
+                                    <button name="action_apply" string="Apply Changes" type="object" class="btn-secondary"
+                                            invisible="state != 'review'" colspan="2"/>
+                                </group>
+                            </group>
+                            <field name="column_ids" readonly="state == 'done'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="role"/>
+                                    <field name="sample"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Rows Left Out" name="left_out" invisible="left_out_count == 0">
+                            <p class="text-muted">These rows below the headings were not read as transactions.</p>
+                            <field name="left_out"/>
+                        </page>
+                        <page string="First Rows" name="raw">
+                            <p class="text-muted">The start of the file as it was read, with row numbers.</p>
+                            <field name="raw_preview"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_india_bank_import_search" model="ir.ui.view">
+        <field name="name">india.bank.import.search</field>
+        <field name="model">india.bank.import</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="File"/>
+                <field name="journal_id"/>
+                <filter name="open" string="Not Imported Yet" domain="[('state', '!=', 'done')]"/>
+                <filter name="done" string="Imported" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_journal" string="Bank Journal" context="{'group_by': 'journal_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_india_bank_import" model="ir.actions.act_window">
+        <field name="name">Import Statements</field>
+        <field name="res_model">india.bank.import</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Import your first bank statement</p>
+            <p>Select New, choose the bank journal and add the Excel or CSV file from your bank.
+               The app finds the columns, checks the running balance and shows every row before it is imported.</p>
+            <p><a href="/scidecs_india_bank_import/static/samples/sample_statement.csv" download="sample_statement.csv">Download a sample file</a> to try it now.</p>
+        </field>
+    </record>
+
+    <!-- Opened only by name: a high priority number keeps it from replacing Odoo's own lists. -->
+    <record id="view_statement_line_list" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.list.india.bank</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="journal_id"/>
+                <field name="payment_ref"/>
+                <field name="ref" string="Reference" optional="show"/>
+                <field name="transaction_type" string="Type" optional="show"/>
+                <field name="partner_id"/>
+                <field name="amount" decoration-danger="amount &lt; 0"/>
+                <field name="running_balance" optional="show"/>
+                <field name="is_reconciled" string="Matched" optional="show"/>
+                <field name="move_id" string="Journal Entry" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_statement_line_search" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.search.india.bank</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="payment_ref"/>
+                <field name="ref" string="Reference"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <filter name="money_in" string="Money In" domain="[('amount', '&gt;', 0)]"/>
+                <filter name="money_out" string="Money Out" domain="[('amount', '&lt;', 0)]"/>
+                <separator/>
+                <filter name="no_partner" string="No Partner" domain="[('partner_id', '=', False)]"/>
+                <filter name="not_matched" string="Not Matched" domain="[('is_reconciled', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_statement_lines" model="ir.actions.act_window">
+        <field name="name">Bank Transactions</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_statement_line_list"/>
+        <field name="search_view_id" ref="view_statement_line_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bank transactions yet</p>
+            <p>Transactions appear here after you import a statement.</p>
+        </field>
+    </record>
+
+    <record id="view_india_bank_mapping_list" model="ir.ui.view">
+        <field name="name">india.bank.mapping.list</field>
+        <field name="model">india.bank.mapping</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="journal_id"/>
+                <field name="summary"/>
+                <field name="date_order"/>
+                <field name="import_count"/>
+                <field name="last_import"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_india_bank_mapping" model="ir.actions.act_window">
+        <field name="name">Saved Columns</field>
+        <field name="res_model">india.bank.mapping</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing saved yet</p>
+            <p>When you import a statement, its columns are saved here for that bank journal and used for the next file.
+               Delete a row to start fresh with that bank.</p>
+        </field>
+    </record>
+</odoo>
