@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_india_bank_usage_settings,india.bank.usage.settings,india.bank.usage.settings,base.group_system,crud,
