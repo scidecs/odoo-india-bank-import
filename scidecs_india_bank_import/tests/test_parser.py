@@ -2,6 +2,7 @@
 import io
 from datetime import date, datetime
 from decimal import Decimal as D
+from unittest.mock import patch
 
 from odoo.tests import BaseCase, tagged
 
@@ -24,17 +25,19 @@ def amounts(result):
     return [t.amount for t in result.transactions]
 
 
-def xlsx(rows, extra=()):
-    import openpyxl
-    book = openpyxl.Workbook()
-    for row in rows:
-        book.active.append(row)
-    for title, sheet_rows in extra:
-        sheet = book.create_sheet(title)
-        for row in sheet_rows:
-            sheet.append(row)
+def xlsx(rows, hidden=()):
+    """A workbook made with XlsxWriter, which every Odoo version ships."""
+    import xlsxwriter
     out = io.BytesIO()
-    book.save(out)
+    book = xlsxwriter.Workbook(out, {"in_memory": True, "default_date_format": "dd/mm/yyyy"})
+    for number, sheet_rows in enumerate((rows, hidden) if hidden else (rows,)):
+        sheet = book.add_worksheet()
+        for r, row in enumerate(sheet_rows):
+            for c, value in enumerate(row):
+                sheet.write(r, c, value)
+        if number:
+            sheet.hide()
+    book.close()
     return out.getvalue()
 
 
@@ -127,6 +130,39 @@ class TestParser(BaseCase):
         self.assertEqual(amounts(result), [D("1000.50"), D("-0.10")])
         self.assertEqual(result.transactions[0].reference, "451")
         self.assertFalse(result.warnings)
+
+    def test_xlsx_without_openpyxl(self):
+        content = xlsx([["Bank & Co"], [], [None, "Date", "Narration", "Amount"],
+                        [None, datetime(2026, 4, 1, 10, 30), "caf\u00e9 <x>", -1234567.89], [None, datetime(2026, 12, 31), None, 0.1],
+                        [None, "03/04/2026", "true", 5]], hidden=[["Date", "Narration", "Amount"]])
+        expected = [["Bank & Co"], [], [None, "Date", "Narration", "Amount"],
+                    [None, datetime(2026, 4, 1, 10, 30), "caf\u00e9 <x>", -1234567.89], [None, datetime(2026, 12, 31), None, 0.1],
+                    [None, "03/04/2026", "true", 5]]
+        with patch.object(reader, "openpyxl", None):
+            self.assertEqual(reader.read_tables(content, st.table_score), [("Sheet1", expected)])
+        if reader.openpyxl:
+            self.assertEqual(reader.read_tables(content, st.table_score), [("Sheet1", expected)], "Both readers agree")
+        with patch.object(reader, "openpyxl", None), patch.object(reader, "MAX_ROWS", 3), self.assertRaises(reader.StatementError):
+            reader.read_tables(content, st.table_score)
+
+    def test_old_xls(self):
+        try:
+            import xlwt
+        except ImportError:
+            self.skipTest("xlwt, needed to make an .xls file, is not installed")
+        book = xlwt.Workbook()
+        sheet, hidden = book.add_sheet("Statement"), book.add_sheet("Hidden")
+        hidden.visibility = 1
+        day = xlwt.easyxf(num_format_str="DD/MM/YYYY")
+        for r, row in enumerate([["My Bank"], ["Date", "Narration", "Cheque No", "Debit", "Credit", "Balance"],
+                                 [datetime(2026, 4, 1), "A", 451, 10.1, "", 89.9], [datetime(2026, 4, 2), "B", "", "", 5, 94.9]]):
+            for c, value in enumerate(row):
+                sheet.write(r, c, value, *([day] if isinstance(value, datetime) else []))
+        out = io.BytesIO()
+        book.save(out)
+        result = read(out.getvalue())[0]
+        self.assertEqual(amounts(result), [D("-10.10"), D(5)])
+        self.assertEqual((result.transactions[0].date, result.transactions[0].reference, result.warnings), (date(2026, 4, 1), "451", []))
 
     def test_swapped_excel_dates_are_flagged(self):
         result = read(xlsx([["Date", "Narration", "Amount"], [datetime(2026, 5, 4), "A", -1], ["13/04/2026", "B", 2]]))[0]

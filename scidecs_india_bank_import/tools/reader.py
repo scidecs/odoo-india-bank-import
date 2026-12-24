@@ -6,6 +6,13 @@ import re
 import zipfile
 from datetime import date, datetime
 
+from . import xlsx_lite
+
+try:
+    import openpyxl
+except ImportError:  # not shipped with Odoo 17
+    openpyxl = None
+
 MAX_BYTES = 10 * 1024 * 1024
 MAX_UNPACKED = 200 * 1024 * 1024
 MAX_ROWS = 20000
@@ -56,7 +63,6 @@ def _tidy(rows):
 
 
 def _read_xlsx(content):
-    import openpyxl
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             names = set(archive.namelist())
@@ -66,6 +72,8 @@ def _read_xlsx(content):
             raise StatementError("This is an .xlsb workbook. Open it in Excel and save it as .xlsx or .csv.")
         if "xl/workbook.xml" not in names:
             raise StatementError("This is a zip file, not a statement. Unzip it and choose the CSV or Excel file inside.")
+        if openpyxl is None:
+            return [(name, _tidy(rows)) for name, rows in xlsx_lite.read(content, MAX_ROWS, MAX_COLS)]
         book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
         tables = []
         for sheet in book.worksheets:
