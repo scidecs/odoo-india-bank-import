@@ -505,8 +505,8 @@ class IndiaBankImportLine(models.Model):
                 by_upi[old.upi_id] = old.partner_id
         names = {}
         for partner in self.env["res.partner"].search_fetch(
-                domain + [("name", "!=", False), "|", ("is_company", "=", True), "|", ("customer_rank", ">", 0),
-                          ("supplier_rank", ">", 0)], ["name"], limit=50000):
+                # Not is_company: Odoo 20 sets it only for contacts with a tax number.
+                domain + [("name", "!=", False), ("parent_id", "=", False)], ["name"], limit=50000):
             key = narration.name_key(partner.name)
             if len(key) >= 5:
                 names[key] = None if key in names else partner  # the same name twice: no suggestion

@@ -23,7 +23,7 @@ class TestImport(AccountTestInvoicingCommon):
         cls.accountant = new_test_user(cls.env, "bank_importer", company_id=cls.env.company.id, company_ids=[(6, 0, cls.env.company.ids)],
                                        groups="base.group_user,scidecs_india_bank_import.group_import")
         cls.Import = cls.env["india.bank.import"].with_user(cls.accountant)
-        cls.partner = cls.env["res.partner"].create({"name": "Zenith Traders Pvt Ltd", "is_company": True})
+        cls.partner = cls.env["res.partner"].create({"name": "Zenith Traders Pvt Ltd"})
 
     def upload(self, text, read=True, journal=None, env_model=None, name="april.csv"):
         content = text if isinstance(text, bytes) else text.encode()
@@ -185,7 +185,7 @@ class TestImport(AccountTestInvoicingCommon):
         self.partner.name = "Renamed Limited"
         later = self.upload(HEAD + "05/04/2026,UPI-ZT-zenith@okbank-609112345699,609112345699,,1.00,141.00\n")
         self.assertEqual(later.line_ids.suggested_partner_id, self.partner, "Known by the UPI ID")
-        self.env["res.partner"].create([{"name": "Omega Works", "is_company": True}, {"name": "Omega Works Ltd", "is_company": True}])
+        self.env["res.partner"].create([{"name": "Omega Works"}, {"name": "Omega Works Ltd"}])
         twice = self.upload(HEAD + "06/04/2026,NEFT OMEGA WORKS,,,1.00,142.00\n")
         self.assertFalse(twice.line_ids.suggested_partner_id, "Two partners with this name: no guess")
 
