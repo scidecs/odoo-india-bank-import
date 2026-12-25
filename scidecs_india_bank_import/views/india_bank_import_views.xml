@@ -5,7 +5,7 @@
         <field name="model">india.bank.import</field>
         <field name="arch" type="xml">
             <list decoration-muted="state == 'done'">
-                <field name="create_date" string="Uploaded" widget="date"/>
+                <field name="create_date" width="150px" string="Uploaded" widget="date"/>
                 <field name="name" string="File"/>
                 <field name="journal_id"/>
                 <field name="date_from"/>
@@ -108,12 +108,12 @@
                                     <field name="upi_id" optional="hide"/>
                                     <field name="amount" options="{'no_symbol': True}" decoration-danger="amount &lt; 0" decoration-success="amount &gt; 0"/>
                                     <field name="balance" options="{'no_symbol': True}" optional="show" invisible="not has_balance"/>
-                                    <field name="suggested_partner_id" optional="show"/>
+                                    <field name="suggested_partner_id" string="Suggestion" width="130px" optional="show"/>
                                     <field name="suggestion_reason" optional="hide"/>
                                     <button name="action_accept_partner" type="object" icon="fa-check" title="Accept the suggested partner"
                                             invisible="state == 'done' or not suggested_partner_id or partner_id"/>
-                                    <field name="partner_id" options="{'no_quick_create': True}"/>
-                                    <field name="status" widget="badge" width="110px" decoration-success="status == 'new'" decoration-danger="status == 'error'"
+                                    <field name="partner_id" width="130px" options="{'no_quick_create': True}"/>
+                                    <field name="status" widget="badge" width="120px" decoration-success="status == 'new'" decoration-danger="status == 'error'"
                                            decoration-warning="status == 'maybe'" decoration-info="status == 'duplicate'"/>
                                     <field name="note" class="o_list_text" column_invisible="not parent.warnings and not parent.error_count"/>
                                     <field name="has_balance" column_invisible="1"/>
@@ -139,8 +139,8 @@
                             </group>
                             <field name="column_ids" readonly="state == 'done'">
                                 <list editable="bottom" create="0" delete="0">
-                                    <field name="name"/>
-                                    <field name="role"/>
+                                    <field name="name" width="180px"/>
+                                    <field name="role" width="190px"/>
                                     <field name="sample"/>
                                 </list>
                             </field>
@@ -247,9 +247,9 @@
         <field name="model">india.bank.mapping</field>
         <field name="arch" type="xml">
             <list create="0" edit="0">
-                <field name="journal_id"/>
+                <field name="journal_id" width="220px"/>
                 <field name="summary"/>
-                <field name="date_order"/>
+                <field name="date_order" width="170px"/>
                 <field name="import_count"/>
                 <field name="last_import"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
