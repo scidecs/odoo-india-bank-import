@@ -195,9 +195,10 @@ class IndiaBankImport(models.Model):
             raise UserError(str(err)) from err
 
     def _reset_values(self, sheet, rows):
+        width = max((len(row[:15]) for row in rows[:25]), default=0)
         cells = Markup("").join(
-            Markup("<tr><th>%s</th>%s</tr>") % (number, Markup("").join(
-                Markup("<td>%s</td>") % reader.cell_text(cell)[:80] for cell in row[:15]))
+            Markup("<tr><th style='width:1%%'>%s</th>%s</tr>") % (number, Markup("").join(
+                Markup("<td>%s</td>") % reader.cell_text(cell)[:80] for cell in (row[:15] + [None] * width)[:width]))
             for number, row in enumerate(rows[:25], 1))
         return {"sheet": sheet, "raw_preview": Markup("<table class='table table-sm table-bordered small'>%s</table>") % cells,
                 "warnings": False, "warnings_ok": False, "left_out": False, "left_out_count": 0,
