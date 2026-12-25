@@ -10,7 +10,7 @@ debit and credit columns, Indian number formats and opening and closing balance;
 import; checks the running balance; and leaves out transactions that are already in Odoo.
 Free, for Odoo 17, 18, 19 and 20.
 """,
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.0.1",
     "category": "Accounting",
     "author": "Scidecs",
     "maintainer": "Scidecs",
