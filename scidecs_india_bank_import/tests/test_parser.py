@@ -2,6 +2,7 @@
 import io
 from datetime import date, datetime
 from decimal import Decimal as D
+from pathlib import Path
 from unittest.mock import patch
 
 from odoo.tests import BaseCase, tagged
@@ -146,21 +147,8 @@ class TestParser(BaseCase):
             reader.read_tables(content, st.table_score)
 
     def test_old_xls(self):
-        try:
-            import xlwt
-        except ImportError:
-            self.skipTest("xlwt, needed to make an .xls file, is not installed")
-        book = xlwt.Workbook()
-        sheet, hidden = book.add_sheet("Statement"), book.add_sheet("Hidden")
-        hidden.visibility = 1
-        day = xlwt.easyxf(num_format_str="DD/MM/YYYY")
-        for r, row in enumerate([["My Bank"], ["Date", "Narration", "Cheque No", "Debit", "Credit", "Balance"],
-                                 [datetime(2026, 4, 1), "A", 451, 10.1, "", 89.9], [datetime(2026, 4, 2), "B", "", "", 5, 94.9]]):
-            for c, value in enumerate(row):
-                sheet.write(r, c, value, *([day] if isinstance(value, datetime) else []))
-        out = io.BytesIO()
-        book.save(out)
-        result = read(out.getvalue())[0]
+        # Made with xlwt, which Odoo 20 no longer ships: invented rows and one hidden sheet.
+        result = read((Path(__file__).parent / "files" / "old_format.xls").read_bytes())[0]
         self.assertEqual(amounts(result), [D("-10.10"), D(5)])
         self.assertEqual((result.transactions[0].date, result.transactions[0].reference, result.warnings), (date(2026, 4, 1), "451", []))
 
