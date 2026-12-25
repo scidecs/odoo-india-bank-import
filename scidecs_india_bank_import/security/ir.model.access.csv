@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_india_bank_usage_settings,india.bank.usage.settings,model_india_bank_usage_settings,base.group_system,1,1,1,1
+access_india_bank_import,india.bank.import,model_india_bank_import,group_import,1,1,1,1
+access_india_bank_import_column,india.bank.import.column,model_india_bank_import_column,group_import,1,1,1,1
+access_india_bank_import_line,india.bank.import.line,model_india_bank_import_line,group_import,1,1,1,1
+access_india_bank_mapping,india.bank.mapping,model_india_bank_mapping,group_import,1,1,1,1
+access_bank_statement_import,account.bank.statement.import,account.model_account_bank_statement,group_import,1,1,1,1
+access_bank_statement_line_import,account.bank.statement.line.import,account.model_account_bank_statement_line,group_import,1,1,1,1
